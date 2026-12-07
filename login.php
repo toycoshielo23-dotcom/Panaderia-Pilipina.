@@ -143,7 +143,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ];
 
                         save_json('users', $users);
-                        $_SESSION['signup_success'] = 'Nagawa na ang account. Mag-login gamit ang number at password mo.';
+                        $createdUser = user_by_username($number);
+                        if ($createdUser === null
+                            || !password_verify($password, (string)($createdUser['password_hash'] ?? ''))) {
+                            $_SESSION['signup_error'] = 'Hindi ma-save ang account. Subukan muli.';
+                        } else {
+                            $_SESSION['user'] = $createdUser;
+                            redirect('tenant.php');
+                        }
                     }
                 }
             }
