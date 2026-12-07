@@ -23,11 +23,13 @@ A simple PHP-based boarding house management website built to match the requirem
 
 ## Run locally
 ```bash
-php -S localhost:8000
+APP_DEMO_SIGNUP_ENABLED=true APP_DEMO_FORGOT_PASSWORD_ENABLED=true php -S localhost:8000
 ```
 Then open:
 - `http://localhost:8000/index.php`
 - `http://localhost:8000/login.php`
+
+The local demo sign-up flow is available at `http://localhost:8000/signup.php`. Add the tenant's Gmail to their profile from the admin tenant records first. The verification code is shown on screen for local testing only; sign-up is disabled on Render because this demo code does not verify Gmail ownership.
 
 ## Deploy to GitHub Pages
 The public landing page is automatically deployed to GitHub Pages when changes are pushed to `main`. The deployment workflow copies the static `index.html`, CSS, and uploaded room photos into a Pages artifact.

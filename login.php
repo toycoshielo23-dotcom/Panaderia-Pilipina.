@@ -1,7 +1,157 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 
+$host = strtolower((string)parse_url('http://' . (string)($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+$demoForgotEnabled = in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+    && getenv('APP_DEMO_FORGOT_PASSWORD_ENABLED') === 'true';
+
+if (isset($_GET['cancel_forgot'])) {
+    unset($_SESSION['forgot_reset_username'], $_SESSION['forgot_stage']);
+    redirect('login.php');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = (string)($_POST['action'] ?? 'login');
+
+    if (!isset($_SESSION['auth_csrf'])) {
+        $_SESSION['auth_csrf'] = bin2hex(random_bytes(32));
+    }
+    $csrfToken = (string)$_SESSION['auth_csrf'];
+
+    if ($action === 'forgot') {
+        if (!$demoForgotEnabled) {
+            $_SESSION['forgot_error'] = 'Demo password reset ay available lamang sa local testing.';
+            unset($_SESSION['forgot_reset_username'], $_SESSION['forgot_stage']);
+        } else {
+            $identifier = trim((string)($_POST['identifier'] ?? ''));
+            $user = user_by_username($identifier);
+
+            if ($user === null) {
+                $_SESSION['forgot_error'] = 'Walang account na tumutugma sa username o number na ito.';
+                $_SESSION['forgot_stage'] = 'identify';
+            } else {
+                $_SESSION['forgot_reset_username'] = (string)($user['username'] ?? $identifier);
+                $_SESSION['forgot_stage'] = 'reset';
+            }
+        }
+
+        redirect('login.php');
+    }
+
+    if ($action === 'reset-password') {
+        if (!$demoForgotEnabled) {
+            $_SESSION['forgot_error'] = 'Demo password reset ay available lamang sa local testing.';
+            unset($_SESSION['forgot_reset_username'], $_SESSION['forgot_stage']);
+        } elseif (!hash_equals($csrfToken, (string)($_POST['csrf_token'] ?? ''))) {
+            $_SESSION['forgot_error'] = 'Nag-expire ang reset form. Subukan muli.';
+        } else {
+            $username = (string)($_SESSION['forgot_reset_username'] ?? '');
+            $newPassword = (string)($_POST['new_password'] ?? '');
+            $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+
+            if ($username === '') {
+                $_SESSION['forgot_error'] = 'Simulan muli ang forgot password process.';
+                unset($_SESSION['forgot_stage']);
+            } elseif (strlen($newPassword) < 8) {
+                $_SESSION['forgot_error'] = 'Dapat hindi bababa sa 8 character ang password.';
+                $_SESSION['forgot_stage'] = 'reset';
+            } elseif ($newPassword !== $confirmPassword) {
+                $_SESSION['forgot_error'] = 'Hindi magkapareho ang new password at confirm password.';
+                $_SESSION['forgot_stage'] = 'reset';
+            } else {
+                $users = load_json('users');
+                $accountFound = false;
+
+                foreach ($users as $index => $user) {
+                    if (strtolower((string)($user['username'] ?? '')) === strtolower($username)) {
+                        $users[$index]['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+                        $accountFound = true;
+                        break;
+                    }
+                }
+
+                if (!$accountFound) {
+                    $_SESSION['forgot_error'] = 'Hindi natagpuan ang account.';
+                    unset($_SESSION['forgot_stage']);
+                } else {
+                    save_json('users', $users);
+                    unset($_SESSION['forgot_reset_username'], $_SESSION['forgot_stage']);
+                    $_SESSION['signup_success'] = 'Napalitan na ang password. Maaari ka nang mag-login.';
+                }
+            }
+        }
+
+        redirect('login.php');
+    }
+
+    if ($action === 'signup') {
+        $fullName = trim((string)($_POST['full_name'] ?? ''));
+        $number = trim((string)($_POST['number'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+
+        if (!hash_equals($csrfToken, (string)($_POST['csrf_token'] ?? ''))) {
+            $_SESSION['signup_error'] = 'Nag-expire ang form. I-refresh ang page at subukan muli.';
+        } elseif ($fullName === '' || preg_match('/^[0-9]{11}$/', $number) !== 1) {
+            $_SESSION['signup_error'] = 'Ilagay ang full name at eksaktong 11-digit na number.';
+        } elseif (strlen($password) < 8) {
+            $_SESSION['signup_error'] = 'Dapat hindi bababa sa 8 character ang password.';
+        } else {
+            $matchingTenants = [];
+            foreach (load_json('tenants') as $tenant) {
+                if (($tenant['status'] ?? 'Active') === 'Active'
+                    && strtolower(trim((string)($tenant['full_name'] ?? ''))) === strtolower($fullName)
+                    && trim((string)($tenant['contact'] ?? '')) === $number) {
+                    $matchingTenants[] = $tenant;
+                }
+            }
+
+            if (count($matchingTenants) !== 1) {
+                $_SESSION['signup_error'] = 'Walang iisang active tenant profile na tugma sa pangalan at number.';
+            } else {
+                $matchingTenant = $matchingTenants[0];
+                $users = load_json('users');
+                $numberInUse = false;
+                $tenantHasAccount = false;
+
+                foreach ($users as $user) {
+                    if ((string)($user['username'] ?? '') === $number
+                        && (string)($user['tenant_id'] ?? '') !== (string)$matchingTenant['id']) {
+                        $numberInUse = true;
+                    }
+                    if (($user['role'] ?? '') === 'tenant'
+                        && (string)($user['tenant_id'] ?? '') === (string)$matchingTenant['id']) {
+                        $tenantHasAccount = true;
+                    }
+                }
+
+                if ($numberInUse) {
+                    $_SESSION['signup_error'] = 'May account na gumagamit ng number na ito.';
+                } elseif ($tenantHasAccount) {
+                    $_SESSION['signup_error'] = 'May account na ang tenant na ito. Gamitin ang Forgot Password kung nakalimutan ang password.';
+                } else {
+                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    if ($passwordHash === false) {
+                        $_SESSION['signup_error'] = 'Hindi ma-save ang password. Subukan muli.';
+                    } else {
+                        $users[] = [
+                            'id' => 'U-' . date('ymdHis') . strtoupper(bin2hex(random_bytes(3))),
+                            'username' => $number,
+                            'password_hash' => $passwordHash,
+                            'role' => 'tenant',
+                            'name' => (string)$matchingTenant['full_name'],
+                            'tenant_id' => (string)$matchingTenant['id'],
+                        ];
+
+                        save_json('users', $users);
+                        $_SESSION['signup_success'] = 'Nagawa na ang account. Mag-login gamit ang number at password mo.';
+                    }
+                }
+            }
+        }
+
+        redirect('login.php');
+    }
+
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
 
@@ -15,11 +165,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('tenant.php');
     }
 
-    $_SESSION['login_error'] = 'Invalid username or password.';
+    $_SESSION['login_error'] = 'Invalid username, number, or password.';
 }
 
+if (!isset($_SESSION['auth_csrf'])) {
+    $_SESSION['auth_csrf'] = bin2hex(random_bytes(32));
+}
+
+$csrfToken = (string)$_SESSION['auth_csrf'];
 $error = $_SESSION['login_error'] ?? null;
 unset($_SESSION['login_error']);
+$success = $_SESSION['signup_success'] ?? null;
+unset($_SESSION['signup_success']);
+$signupError = $_SESSION['signup_error'] ?? null;
+unset($_SESSION['signup_error']);
+$forgotError = $_SESSION['forgot_error'] ?? null;
+unset($_SESSION['forgot_error']);
+$forgotStageName = (string)($_SESSION['forgot_stage'] ?? '');
+$forgotStage = $forgotStageName === 'reset';
+$forgotMode = $forgotStageName === 'identify' || $forgotStage;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -31,34 +195,160 @@ unset($_SESSION['login_error']);
 </head>
 <body class="auth-page">
     <div class="auth-card">
-        <div class="auth-header">
-            <p class="eyebrow">Secure access</p>
-            <h1>Boarding House Portal</h1>
-        </div>
+        <?php if (!$forgotMode): ?>
+            <div class="auth-header">
+                <p class="eyebrow">Secure access</p>
+                <h1>Boarding House Portal</h1>
+            </div>
+        <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
+        <?php if ($success): ?>
+            <div class="demo-box"><?= htmlspecialchars($success) ?></div>
+        <?php endif; ?>
+        <?php if ($signupError): ?>
+            <div class="alert alert-danger"><?= htmlspecialchars($signupError) ?></div>
+        <?php endif; ?>
+        <?php if ($forgotError): ?>
+            <div class="alert alert-danger"><?= htmlspecialchars($forgotError) ?></div>
+        <?php endif; ?>
 
-        <form method="post" class="auth-form">
-            <label>
-                Username
-                <input type="text" name="username" placeholder="Enter username" required>
-            </label>
-            <label>
-                Password
-                <input type="password" name="password" placeholder="Enter password" required>
-            </label>
-            <button type="submit" class="btn btn-primary full-width">Login</button>
-        </form>
+        <?php if ($forgotStage): ?>
+            <div class="auth-header">
+                <p class="eyebrow">Password reset</p>
+                <h2>New Password</h2>
+            </div>
+            <form method="post" class="auth-form">
+                <input type="hidden" name="action" value="reset-password">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                <label>
+                    New Password
+                    <input type="password" name="new_password" placeholder="Enter new password" minlength="8" autocomplete="new-password" required>
+                </label>
+                <label>
+                    Confirm Password
+                    <input type="password" name="confirm_password" placeholder="Confirm new password" minlength="8" autocomplete="new-password" required>
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Save New Password</button>
+            </form>
+        <?php else: ?>
+            <div class="auth-tabs" role="tablist" aria-label="Login and sign up">
+                <button type="button" class="auth-tab active" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" data-panel="login-panel">Login</button>
+                <button type="button" class="auth-tab" id="signup-tab" role="tab" aria-selected="false" aria-controls="signup-panel" data-panel="signup-panel">Sign Up</button>
+            </div>
 
-        <div class="demo-box">
-            <p><strong>Demo credentials</strong></p>
-            <p>Admin: admin / admin123</p>
-            <p>Tenant: maria / tenant123</p>
-        </div>
+            <div id="login-panel" class="auth-panel" role="tabpanel" aria-labelledby="login-tab">
+                <form method="post" class="auth-form">
+                    <input type="hidden" name="action" value="login">
+                    <label>
+                        Username or Number
+                        <input type="text" name="username" placeholder="Enter username or number" autocomplete="username" required>
+                    </label>
+                    <label>
+                        Password
+                        <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary full-width">Login</button>
+                </form>
+                <p class="back-link"><button type="button" class="text-button" id="forgot-toggle">Forgot Password?</button></p>
+            </div>
 
-        <p class="back-link"><a href="index.php">Return to landing page</a></p>
+            <div id="signup-panel" class="auth-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+                <form method="post" class="auth-form">
+                    <input type="hidden" name="action" value="signup">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                    <label>
+                        Full Name
+                        <input type="text" name="full_name" placeholder="Enter full name" autocomplete="name" required>
+                    </label>
+                    <label>
+                        Number
+                        <input type="tel" name="number" placeholder="Enter 11-digit number" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" autocomplete="tel" required>
+                    </label>
+                    <label>
+                        Password
+                        <input type="password" name="password" placeholder="Create password" minlength="8" autocomplete="new-password" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary full-width">Sign Up</button>
+                </form>
+            </div>
+
+            <div id="forgot-panel" class="auth-panel" role="tabpanel" hidden>
+                <div class="auth-header">
+                    <p class="eyebrow">Account recovery</p>
+                    <h2>Forgot Password</h2>
+                </div>
+                <form method="post" class="auth-form">
+                    <input type="hidden" name="action" value="forgot">
+                    <label>
+                        Username or Number
+                        <input type="text" name="identifier" placeholder="Enter username or number" autocomplete="username" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary full-width">Continue</button>
+                </form>
+                <p class="back-link"><button type="button" class="text-button" id="forgot-back">Back to Login</button></p>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!$forgotStage): ?>
+            <p class="back-link"><a href="index.php">Return to landing page</a></p>
+        <?php else: ?>
+            <p class="back-link"><a class="text-button" href="login.php?cancel_forgot=1">Back</a></p>
+        <?php endif; ?>
     </div>
+    <script>
+        document.querySelectorAll('.auth-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.auth-tab').forEach(function (item) {
+                    item.classList.remove('active');
+                    item.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.auth-panel').forEach(function (panel) {
+                    panel.hidden = true;
+                });
+
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(tab.dataset.panel).hidden = false;
+            });
+        });
+        const signupTab = document.getElementById('signup-tab');
+        if (signupTab && window.location.hash === '#signup') {
+            signupTab.click();
+        }
+
+        const forgotToggle = document.getElementById('forgot-toggle');
+        const forgotBack = document.getElementById('forgot-back');
+        if (forgotToggle) {
+            forgotToggle.addEventListener('click', function () {
+                const authHeader = document.querySelector('.auth-card > .auth-header');
+                if (authHeader) {
+                    authHeader.hidden = true;
+                }
+                document.querySelectorAll('.auth-tab').forEach(function (tab) {
+                    tab.hidden = true;
+                });
+                document.getElementById('login-panel').hidden = true;
+                document.getElementById('signup-panel').hidden = true;
+                document.getElementById('forgot-panel').hidden = false;
+            });
+        }
+        if (forgotBack) {
+            forgotBack.addEventListener('click', function () {
+                const authHeader = document.querySelector('.auth-card > .auth-header');
+                if (authHeader) {
+                    authHeader.hidden = false;
+                }
+                document.querySelectorAll('.auth-tab').forEach(function (tab) {
+                    tab.hidden = false;
+                });
+                document.getElementById('forgot-panel').hidden = true;
+                document.getElementById('login-panel').hidden = false;
+            });
+        }
+
+    </script>
 </body>
 </html>

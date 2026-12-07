@@ -39,7 +39,6 @@ $stats = summary_stats();
                 <p class="lead">Comfortable, secure, and well-managed rooms with transparent rent billing and a friendly community environment.</p>
                 <div class="cta-row">
                     <a class="btn btn-primary" href="#rooms">View Rooms</a>
-                    <a class="btn btn-ghost" href="login.php">Owner Login</a>
                 </div>
                 <ul class="stats-list">
                     <li><strong><?= htmlspecialchars((string)$stats['total_rooms']) ?></strong><span>Rooms</span></li>

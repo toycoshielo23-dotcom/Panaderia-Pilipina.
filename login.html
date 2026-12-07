@@ -12,24 +12,99 @@
             <p class="eyebrow">Secure access</p>
             <h1>Boarding House Portal</h1>
         </div>
-        <form action="https://panaderia-pilipina.onrender.com/login.php" method="post" class="auth-form">
-            <label>
-                Username
-                <input type="text" name="username" placeholder="Enter username" autocomplete="username" required>
-            </label>
-            <label>
-                Password
-                <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
-            </label>
-            <button type="submit" class="btn btn-primary full-width">Login</button>
-        </form>
-        <div class="demo-box">
-            <p><strong>This form uses the original PHP login.</strong></p>
-            <p>After login, the PHP app opens the existing admin or customer dashboard. Deploy the PHP service first if the login server is not available yet.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Login and sign up">
+            <button type="button" class="auth-tab active" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" data-panel="login-panel">Login</button>
+            <button type="button" class="auth-tab" id="signup-tab" role="tab" aria-selected="false" aria-controls="signup-panel" data-panel="signup-panel">Sign Up</button>
         </div>
-        <p><a class="btn btn-primary full-width" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Ftoycoshielo23-dotcom%2FPanaderia-Pilipina." target="_blank" rel="noopener noreferrer">Deploy original portal to Render</a></p>
-        <p class="back-link">If Render assigns a different service URL, update this form's action to that URL followed by <code>/login.php</code>.</p>
+
+        <div id="login-panel" class="auth-panel" role="tabpanel" aria-labelledby="login-tab">
+            <form action="https://panaderia-pilipina.onrender.com/login.php" method="post" class="auth-form">
+                <input type="hidden" name="action" value="login">
+                <label>
+                    Username or Number
+                    <input type="text" name="username" placeholder="Enter username or number" autocomplete="username" required>
+                </label>
+                <label>
+                    Password
+                    <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Login</button>
+            </form>
+            <p class="back-link"><button type="button" class="text-button" id="forgot-toggle">Forgot Password?</button></p>
+        </div>
+
+        <div id="signup-panel" class="auth-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+            <p>Para makagawa ng account, dapat nairehistro ka muna ng admin bilang active tenant gamit ang pangalan at contact number mo.</p>
+            <p><a class="btn btn-primary full-width" href="https://panaderia-pilipina.onrender.com/login.php#signup">Continue to Sign Up</a></p>
+        </div>
+
+        <div id="forgot-panel" class="auth-panel" role="tabpanel" hidden>
+            <div class="auth-header">
+                <p class="eyebrow">Account recovery</p>
+                <h2>Forgot Password</h2>
+            </div>
+            <form action="https://panaderia-pilipina.onrender.com/login.php" method="post" class="auth-form">
+                <input type="hidden" name="action" value="forgot">
+                <label>
+                    Username or Number
+                    <input type="text" name="identifier" placeholder="Enter username or number" autocomplete="username" required>
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Continue</button>
+            </form>
+            <p class="back-link"><button type="button" class="text-button" id="forgot-back">Back to Login</button></p>
+        </div>
+
         <p class="back-link"><a href="index.html">Return to landing page</a></p>
     </div>
+    <script>
+        document.querySelectorAll('.auth-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.auth-tab').forEach(function (item) {
+                    item.classList.remove('active');
+                    item.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.auth-panel').forEach(function (panel) {
+                    panel.hidden = true;
+                });
+
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(tab.dataset.panel).hidden = false;
+            });
+        });
+        if (window.location.hash === '#signup') {
+            document.getElementById('signup-tab').click();
+        }
+
+        const forgotToggle = document.getElementById('forgot-toggle');
+        const forgotBack = document.getElementById('forgot-back');
+        if (forgotToggle) {
+            forgotToggle.addEventListener('click', function () {
+                const authHeader = document.querySelector('.auth-card > .auth-header');
+                if (authHeader) {
+                    authHeader.hidden = true;
+                }
+                document.querySelectorAll('.auth-tab').forEach(function (tab) {
+                    tab.hidden = true;
+                });
+                document.getElementById('login-panel').hidden = true;
+                document.getElementById('signup-panel').hidden = true;
+                document.getElementById('forgot-panel').hidden = false;
+            });
+        }
+        if (forgotBack) {
+            forgotBack.addEventListener('click', function () {
+                const authHeader = document.querySelector('.auth-card > .auth-header');
+                if (authHeader) {
+                    authHeader.hidden = false;
+                }
+                document.querySelectorAll('.auth-tab').forEach(function (tab) {
+                    tab.hidden = false;
+                });
+                document.getElementById('forgot-panel').hidden = true;
+                document.getElementById('login-panel').hidden = false;
+            });
+        }
+    </script>
 </body>
 </html>

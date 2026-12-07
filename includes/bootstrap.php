@@ -197,6 +197,16 @@ function current_user(): ?array
     return $_SESSION['user'] ?? null;
 }
 
+function normalize_gmail_address(string $email): ?string
+{
+    $email = strtolower(trim($email));
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || !str_ends_with($email, '@gmail.com')) {
+        return null;
+    }
+
+    return $email;
+}
+
 function require_role(string $role): void
 {
     $user = current_user();
@@ -207,8 +217,12 @@ function require_role(string $role): void
 
 function user_by_username(string $username): ?array
 {
+    $login = strtolower(trim($username));
     foreach (load_json('users') as $user) {
-        if (isset($user['username']) && strtolower($user['username']) === strtolower($username)) {
+        if ((isset($user['username']) && strtolower((string)$user['username']) === $login)
+            || (isset($user['email'])
+                && trim((string)$user['email']) !== ''
+                && strtolower((string)$user['email']) === $login)) {
             return $user;
         }
     }

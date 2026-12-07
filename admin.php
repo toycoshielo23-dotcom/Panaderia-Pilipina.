@@ -175,21 +175,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'update-tenant-email') {
+        $tenantId = trim((string)($_POST['tenant_id'] ?? ''));
+        $emailInput = trim((string)($_POST['email'] ?? ''));
+        $email = normalize_gmail_address($emailInput);
+        $tenantIndex = null;
+        $emailInUse = false;
+        $users = load_json('users');
+
+        foreach ($tenants as $index => $tenant) {
+            if ((string)($tenant['id'] ?? '') === $tenantId) {
+                $tenantIndex = $index;
+                continue;
+            }
+            if ($email !== null && strtolower((string)($tenant['email'] ?? '')) === $email) {
+                $emailInUse = true;
+            }
+        }
+        foreach ($users as $user) {
+            if ($email !== null
+                && (string)($user['tenant_id'] ?? '') !== $tenantId
+                && (strtolower((string)($user['email'] ?? '')) === $email
+                    || strtolower((string)($user['username'] ?? '')) === $email)) {
+                $emailInUse = true;
+            }
+        }
+
+        if ($tenantIndex === null) {
+            $_SESSION['admin_error'] = 'Hindi makita ang tenant profile.';
+        } elseif ($email === null || $emailInUse) {
+            $_SESSION['admin_error'] = $email === null
+                ? 'Maglagay ng valid na Gmail address.'
+                : 'Nagamit na ang Gmail address sa ibang tenant profile.';
+        } else {
+            $tenants[$tenantIndex]['email'] = $email;
+            save_json('tenants', $tenants);
+
+            foreach ($users as &$user) {
+                if (($user['role'] ?? '') === 'tenant' && (string)($user['tenant_id'] ?? '') === $tenantId) {
+                    $user['email'] = $email;
+                }
+            }
+            unset($user);
+            save_json('users', $users);
+        }
+    }
+
     if ($action === 'add-tenant') {
         $fullName = trim((string)($_POST['full_name'] ?? ''));
+        $emailInput = trim((string)($_POST['email'] ?? ''));
+        $email = $emailInput === '' ? '' : normalize_gmail_address($emailInput);
         $contact = trim((string)($_POST['contact'] ?? ''));
         $emergency = trim((string)($_POST['emergency_contact'] ?? ''));
         $roomId = trim((string)($_POST['room_id'] ?? ''));
         $moveIn = trim((string)($_POST['move_in_date'] ?? date('Y-m-d')));
         $room = null;
+        $emailInUse = false;
         foreach ($rooms as $roomOption) {
             if (($roomOption['id'] ?? '') === $roomId) {
                 $room = $roomOption;
                 break;
             }
         }
+        foreach ($tenants as $tenantOption) {
+            if ($email !== null && $email !== '' && strtolower((string)($tenantOption['email'] ?? '')) === $email) {
+                $emailInUse = true;
+            }
+        }
 
         if ($fullName !== ''
+            && ($emailInput === '' || $email !== null)
+            && !$emailInUse
             && preg_match('/^[0-9]{11}$/', $contact) === 1
             && preg_match('/^[0-9]{11}$/', $emergency) === 1
             && $room !== null
@@ -198,6 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tenant = [
                 'id' => $tenantId,
                 'full_name' => $fullName,
+                'email' => $email,
                 'contact' => $contact,
                 'emergency_contact' => $emergency,
                 'move_in_date' => $moveIn,
@@ -216,6 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'role' => 'tenant',
                 'name' => $fullName,
                 'tenant_id' => $tenantId,
+                'email' => $email,
             ];
             save_json('users', $users);
 
@@ -243,9 +301,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $_SESSION['admin_error'] = $fullName === ''
                 ? 'Ilagay ang buong pangalan ng tenant.'
-                : (preg_match('/^[0-9]{11}$/', $contact) !== 1 || preg_match('/^[0-9]{11}$/', $emergency) !== 1
+                : ($emailInput !== '' && ($email === null || $emailInUse)
+                    ? ($email === null ? 'Maglagay ng valid na Gmail address.' : 'Nagamit na ang Gmail address sa ibang tenant profile.')
+                    : (preg_match('/^[0-9]{11}$/', $contact) !== 1 || preg_match('/^[0-9]{11}$/', $emergency) !== 1
                     ? 'Dapat eksaktong 11 digit ang Contact Number at Emergency Contact.'
-                    : ($room === null ? 'Pumili ng valid na room.' : 'Hindi puwedeng magdagdag ng tenant sa room na maintenance.'));
+                    : ($room === null ? 'Pumili ng valid na room.' : 'Hindi puwedeng magdagdag ng tenant sa room na maintenance.')));
         }
     }
 
@@ -293,7 +353,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $viewAfterAction = match ($action) {
         'add-room', 'update-room' => 'rooms',
-        'add-tenant' => 'tenants',
+        'add-tenant', 'update-tenant-email' => 'tenants',
         'delete-tenant-account' => 'tenants',
         'add-announcement', 'delete-announcement' => 'announcements',
         'mark-bill-paid' => 'billing',
@@ -639,6 +699,7 @@ foreach ($bills as $bill) {
                         <form method="post" class="stack-form">
                             <input type="hidden" name="action" value="add-tenant">
                             <input type="text" name="full_name" placeholder="Full name" required>
+                            <input type="email" name="email" placeholder="Gmail address (optional)" autocomplete="email">
                             <input type="tel" name="contact" placeholder="Contact Number (11 digits)" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" title="Ilagay ang eksaktong 11 digit na contact number." autocomplete="tel" required>
                             <input type="tel" name="emergency_contact" placeholder="Emergency Contact (11 digits)" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" title="Ilagay ang eksaktong 11 digit na emergency contact number." autocomplete="tel" required>
                             <input type="date" name="move_in_date" value="<?= date('Y-m-d') ?>" required>
@@ -692,6 +753,7 @@ foreach ($bills as $bill) {
                                         <tr>
                                             <th>Tenant ID</th>
                                             <th>Full Name</th>
+                                            <th>Gmail</th>
                                             <th>Contact Number</th>
                                             <th>Emergency Contact</th>
                                             <th>Move-in Date</th>
@@ -705,6 +767,7 @@ foreach ($bills as $bill) {
                                             $searchText = strtolower(implode(' ', [
                                                 (string)($tenant['id'] ?? ''),
                                                 (string)($tenant['full_name'] ?? ''),
+                                                (string)($tenant['email'] ?? ''),
                                                 (string)($tenant['contact'] ?? ''),
                                                 (string)($tenant['emergency_contact'] ?? ''),
                                                 (string)($room['number'] ?? ''),
@@ -713,6 +776,14 @@ foreach ($bills as $bill) {
                                             <tr class="tenant-row" data-search="<?= htmlspecialchars($searchText) ?>" data-status="<?= htmlspecialchars(strtolower((string)($tenant['status'] ?? 'active'))) ?>">
                                                 <td><?= htmlspecialchars((string)($tenant['id'] ?? '')) ?></td>
                                                 <td><?= htmlspecialchars((string)($tenant['full_name'] ?? '')) ?></td>
+                                                <td>
+                                                    <form method="post" class="inline-form">
+                                                        <input type="hidden" name="action" value="update-tenant-email">
+                                                        <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
+                                                        <input type="email" name="email" value="<?= htmlspecialchars((string)($tenant['email'] ?? '')) ?>" placeholder="name@gmail.com" autocomplete="email" required>
+                                                        <button type="submit" class="btn btn-small">Save</button>
+                                                    </form>
+                                                </td>
                                                 <td><?= htmlspecialchars((string)($tenant['contact'] ?? '')) ?></td>
                                                 <td><?= htmlspecialchars((string)($tenant['emergency_contact'] ?? '')) ?></td>
                                                 <td><?= format_date((string)($tenant['move_in_date'] ?? '')) ?></td>
@@ -726,7 +797,7 @@ foreach ($bills as $bill) {
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
-                                        <tr class="tenant-empty-state" hidden><td colspan="7">Walang tenant na tumutugma sa filter para sa room na ito.</td></tr>
+                                        <tr class="tenant-empty-state" hidden><td colspan="8">Walang tenant na tumutugma sa filter para sa room na ito.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
