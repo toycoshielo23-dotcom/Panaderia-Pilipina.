@@ -844,76 +844,77 @@ foreach ($bills as $bill) {
                     </article>
                 <?php endforeach; ?>
 
-                <?php if ($unassignedTenants): ?>
-                    <article class="room-tenant-card unassigned-tenant-card">
-                        <div class="room-tenant-heading">
-                            <div>
-                                <h3>Unassigned tenants</h3>
-                                <p>Mga record na walang valid na room assignment.</p>
-                            </div>
-                            <div class="room-tenant-count">
-                                <strong><?= count($unassignedTenants) ?> tenant<?= count($unassignedTenants) === 1 ? '' : 's' ?></strong>
-                            </div>
-                        </div>
-                        <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Tenant ID</th>
-                                        <th>Full Name</th>
-                                        <th>Contact Number</th>
-                                        <th>Emergency Contact</th>
-                                        <th>Move-in Date</th>
-                                        <th>Status</th>
-                                        <th>Account</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($unassignedTenants as $tenant): ?>
-                                        <?php
-                                        $searchText = strtolower(implode(' ', [
-                                            (string)($tenant['id'] ?? ''),
-                                            (string)($tenant['full_name'] ?? ''),
-                                            (string)($tenant['contact'] ?? ''),
-                                            (string)($tenant['emergency_contact'] ?? ''),
-                                        ]));
-                                        ?>
-                                        <tr class="tenant-row" data-search="<?= htmlspecialchars($searchText) ?>" data-status="<?= htmlspecialchars(strtolower((string)($tenant['status'] ?? 'active'))) ?>">
-                                            <td><?= htmlspecialchars((string)($tenant['id'] ?? '')) ?></td>
-                                            <td><?= htmlspecialchars((string)($tenant['full_name'] ?? '')) ?></td>
-                                            <td><?= htmlspecialchars((string)($tenant['contact'] ?? '')) ?></td>
-                                            <td><?= htmlspecialchars((string)($tenant['emergency_contact'] ?? '')) ?></td>
-                                            <td><?= format_date((string)($tenant['move_in_date'] ?? '')) ?></td>
-                                            <td><?= htmlspecialchars((string)($tenant['status'] ?? 'Active')) ?></td>
-                                            <td>
-                                                <form method="post" class="inline-form">
-                                                    <input type="hidden" name="action" value="assign-tenant-room">
-                                                    <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
-                                                    <select name="room_id" required>
-                                                        <option value="">Assign room</option>
-                                                        <?php foreach ($rooms as $roomOption): ?>
-                                                            <?php if (($roomOption['status'] ?? 'Available') === 'Maintenance') continue; ?>
-                                                            <option value="<?= htmlspecialchars((string)($roomOption['id'] ?? '')) ?>">Room <?= htmlspecialchars((string)($roomOption['number'] ?? '')) ?> (<?= htmlspecialchars((string)($roomOption['status'] ?? 'Available')) ?>)</option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                    <button type="submit" class="btn btn-small">Assign &amp; Activate</button>
-                                                </form>
-                                                <form method="post" class="inline-form delete-account-form" data-confirm="Tatanggalin ang login account at bills. Mananatili ang profile pero mawawala ito sa tenant list.">
-                                                    <input type="hidden" name="action" value="delete-tenant-account">
-                                                    <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
-                                                    <button type="submit" class="btn btn-small btn-danger">Delete Account</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    <tr class="tenant-empty-state" hidden><td colspan="7">Walang tenant na tumutugma sa filter.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </article>
-                <?php endif; ?>
             </div>
         </section>
+
+        <?php if ($unassignedTenants): ?>
+        <section class="panel full-width room-tenant-card" id="unassigned-tenants">
+            <div class="room-tenant-heading">
+                <div>
+                    <h2>Unassigned tenants</h2>
+                    <p>Mga record na walang valid na room assignment.</p>
+                </div>
+                <div class="room-tenant-count">
+                    <strong><?= count($unassignedTenants) ?> tenant<?= count($unassignedTenants) === 1 ? '' : 's' ?></strong>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tenant ID</th>
+                            <th>Full Name</th>
+                            <th>Contact Number</th>
+                            <th>Emergency Contact</th>
+                            <th>Move-in Date</th>
+                            <th>Status</th>
+                            <th>Account</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($unassignedTenants as $tenant): ?>
+                            <?php
+                            $searchText = strtolower(implode(' ', [
+                                (string)($tenant['id'] ?? ''),
+                                (string)($tenant['full_name'] ?? ''),
+                                (string)($tenant['contact'] ?? ''),
+                                (string)($tenant['emergency_contact'] ?? ''),
+                            ]));
+                            ?>
+                            <tr class="tenant-row" data-search="<?= htmlspecialchars($searchText) ?>" data-status="<?= htmlspecialchars(strtolower((string)($tenant['status'] ?? 'active'))) ?>">
+                                <td><?= htmlspecialchars((string)($tenant['id'] ?? '')) ?></td>
+                                <td><?= htmlspecialchars((string)($tenant['full_name'] ?? '')) ?></td>
+                                <td><?= htmlspecialchars((string)($tenant['contact'] ?? '')) ?></td>
+                                <td><?= htmlspecialchars((string)($tenant['emergency_contact'] ?? '')) ?></td>
+                                <td><?= format_date((string)($tenant['move_in_date'] ?? '')) ?></td>
+                                <td><?= htmlspecialchars((string)($tenant['status'] ?? 'Active')) ?></td>
+                                <td>
+                                    <form method="post" class="inline-form">
+                                        <input type="hidden" name="action" value="assign-tenant-room">
+                                        <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
+                                        <select name="room_id" required>
+                                            <option value="">Assign room</option>
+                                            <?php foreach ($rooms as $roomOption): ?>
+                                                <?php if (($roomOption['status'] ?? 'Available') === 'Maintenance') continue; ?>
+                                                <option value="<?= htmlspecialchars((string)($roomOption['id'] ?? '')) ?>">Room <?= htmlspecialchars((string)($roomOption['number'] ?? '')) ?> (<?= htmlspecialchars((string)($roomOption['status'] ?? 'Available')) ?>)</option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button type="submit" class="btn btn-small">Assign &amp; Activate</button>
+                                    </form>
+                                    <form method="post" class="inline-form delete-account-form" data-confirm="Tatanggalin ang login account at bills. Mananatili ang profile pero mawawala ito sa tenant list.">
+                                        <input type="hidden" name="action" value="delete-tenant-account">
+                                        <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
+                                        <button type="submit" class="btn btn-small btn-danger">Delete Account</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr class="tenant-empty-state" hidden><td colspan="7">Walang tenant na tumutugma sa filter.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <?php endif; ?>
 
         <?php endif; ?>
 
