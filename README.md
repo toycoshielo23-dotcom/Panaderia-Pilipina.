@@ -34,13 +34,13 @@ The public landing page is automatically deployed to GitHub Pages when changes a
 
 Published website: https://toycoshielo23-dotcom.github.io/Panaderia-Pilipina./
 
-GitHub Pages does not execute PHP or store account changes. The static copy provides the public website preview only; login and the original admin/customer dashboards are served by the PHP application and remain unchanged. Live login requires deploying the PHP app to Render as described below.
+GitHub Pages does not execute PHP or store account changes. Its login form submits credentials to the PHP app on Render, which handles authentication and opens the original admin/customer dashboards unchanged. Deploy the PHP app to Render as described below before using the Pages login.
 
 ## Deploy full PHP application to Render
 
 1. [Deploy this repository to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Ftoycoshielo23-dotcom%2FPanaderia-Pilipina.) and authorize Render to access it.
 2. Confirm the Blueprint settings from `render.yaml` and create the Web Service.
-3. After the deploy completes, open the service's `*.onrender.com/login.php` URL. The original PHP login routes admins and tenants to the existing dashboards.
+3. Keep the service URL as `panaderia-pilipina.onrender.com` so the GitHub Pages login form can reach it. After deployment, the Pages login form posts to the PHP app, which routes admins and tenants to the existing dashboards.
 
 For persistent JSON data and uploaded room photos, add a paid Render persistent disk mounted at `/var/data` in the service settings. Without a persistent disk, Render may erase storage changes when the service restarts or redeploys.
 

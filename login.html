@@ -9,15 +9,26 @@
 <body class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <p class="eyebrow">Original PHP portal</p>
+            <p class="eyebrow">Secure access</p>
             <h1>Boarding House Portal</h1>
         </div>
+        <form action="https://panaderia-pilipina.onrender.com/login.php" method="post" class="auth-form">
+            <label>
+                Username
+                <input type="text" name="username" placeholder="Enter username" autocomplete="username" required>
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="btn btn-primary full-width">Login</button>
+        </form>
         <div class="demo-box">
-            <p><strong>The original admin and customer dashboards are unchanged.</strong></p>
-            <p>GitHub Pages cannot run PHP, so deploy the PHP app to Render to use the real login and dashboards.</p>
+            <p><strong>This form uses the original PHP login.</strong></p>
+            <p>After login, the PHP app opens the existing admin or customer dashboard. Deploy the PHP service first if the login server is not available yet.</p>
         </div>
         <p><a class="btn btn-primary full-width" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Ftoycoshielo23-dotcom%2FPanaderia-Pilipina." target="_blank" rel="noopener noreferrer">Deploy original portal to Render</a></p>
-        <p class="back-link">After deployment, open <a href="https://panaderia-pilipina.onrender.com/login.php">the original PHP login</a>. If Render gives your service a different URL, use that URL with <code>/login.php</code>.</p>
+        <p class="back-link">If Render assigns a different service URL, update this form's action to that URL followed by <code>/login.php</code>.</p>
         <p class="back-link"><a href="index.html">Return to landing page</a></p>
     </div>
 </body>
