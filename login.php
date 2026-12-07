@@ -178,8 +178,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 || !password_verify($password, (string)($createdUser['password_hash'] ?? ''))) {
                                 $_SESSION['signup_error'] = 'Hindi ma-save ang account. Subukan muli.';
                             } else {
-                                $_SESSION['user'] = $createdUser;
-                                redirect('tenant.php');
+                                unset($_SESSION['user']);
+                                $_SESSION['signup_success'] = 'Matagumpay ang sign up. Maaari ka nang mag-login.';
+                                redirect('login.php');
                             }
                         }
                     }
