@@ -38,10 +38,9 @@ GitHub Pages does not execute PHP or store account changes. The static copy prov
 
 ## Deploy full PHP application to Render
 
-1. Push this project to GitHub.
-2. In Render, create a new **Blueprint** and select this repository.
-3. Render will use `render.yaml` to create a Docker Web Service.
-4. Deploy the service, then open its `*.onrender.com` URL.
+1. [Deploy this repository to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Ftoycoshielo23-dotcom%2FPanaderia-Pilipina.) and authorize Render to access it.
+2. Confirm the Blueprint settings from `render.yaml` and create the Web Service.
+3. After the deploy completes, open the service's `*.onrender.com/login.php` URL. The original PHP login routes admins and tenants to the existing dashboards.
 
 For persistent JSON data and uploaded room photos, add a paid Render persistent disk mounted at `/var/data` in the service settings. Without a persistent disk, Render may erase storage changes when the service restarts or redeploys.
 
