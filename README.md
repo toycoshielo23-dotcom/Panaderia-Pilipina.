@@ -29,11 +29,19 @@ Then open:
 - `http://localhost:8000/index.php`
 - `http://localhost:8000/login.php`
 
-## Deploy to Render
-1. Push this project to GitHub and create a Render **Web Service** from that repository.
-2. Select the **Docker** runtime and the branch you want Render to deploy.
-3. Add a persistent disk to the service with mount path `/var/data`. Persistent disks require a paid Render service plan.
-4. Set the service's **Auto-Deploy** option to deploy on commits to the selected branch.
+## Deploy to GitHub Pages
+The public landing page is automatically deployed to GitHub Pages when changes are pushed to `main`. The deployment workflow copies the static `index.html`, CSS, and uploaded room photos into a Pages artifact.
+
+GitHub Pages does not execute PHP or store account changes. The static copy provides the public website preview. Live login, tenant accounts, and admin updates require the PHP deployment on Render described below.
+
+## Deploy full PHP application to Render
+
+1. Push this project to GitHub.
+2. In Render, create a new **Blueprint** and select this repository.
+3. Render will use `render.yaml` to create a Docker Web Service.
+4. Deploy the service, then open its `*.onrender.com` URL.
+
+For persistent JSON data and uploaded room photos, add a paid Render persistent disk mounted at `/var/data` in the service settings. Without a persistent disk, Render may erase storage changes when the service restarts or redeploys.
 
 The included Docker setup listens on Render's `PORT` and stores JSON data and room photos under `/var/data`. On the first start, it copies the repository's existing JSON data and uploads to the disk; later deploys preserve the disk's versions.
 
