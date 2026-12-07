@@ -545,45 +545,6 @@ foreach ($bills as $bill) {
             <a class="btn btn-primary" href="#room-management">Manage rooms</a>
         </section>
 
-        <section class="summary-grid">
-            <div class="summary-card">
-                <p>Total Rooms</p>
-                <h3><?= htmlspecialchars((string) $stats['total_rooms']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Occupied Rooms</p>
-                <h3><?= htmlspecialchars((string) $stats['occupied_rooms']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Available Rooms</p>
-                <h3><?= htmlspecialchars((string) $stats['available_rooms']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Rooms in Maintenance</p>
-                <h3><?= htmlspecialchars((string) $stats['maintenance_rooms']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Tenants</p>
-                <h3><?= htmlspecialchars((string) $stats['tenants']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Occupancy Rate</p>
-                <h3><?= htmlspecialchars((string) $stats['occupancy']) ?>%</h3>
-            </div>
-            <div class="summary-card">
-                <p>Collected This Month</p>
-                <h3><?= format_money((float)$stats['monthly_income']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Unpaid Balance</p>
-                <h3><?= format_money((float)$stats['unpaid_balance']) ?></h3>
-            </div>
-            <div class="summary-card">
-                <p>Overdue Bills</p>
-                <h3><?= htmlspecialchars((string)$stats['overdue_bills']) ?></h3>
-            </div>
-        </section>
-
         <section class="panel full-width" id="overview-unassigned-tenants">
             <div class="room-tenant-heading">
                 <div>
@@ -621,6 +582,45 @@ foreach ($bills as $bill) {
                 <p class="muted">Walang unassigned tenants sa ngayon.</p>
             <?php endif; ?>
             <a class="btn btn-primary" href="admin.php?view=tenants#unassigned-tenants">View and assign rooms</a>
+        </section>
+
+        <section class="summary-grid">
+            <div class="summary-card">
+                <p>Total Rooms</p>
+                <h3><?= htmlspecialchars((string) $stats['total_rooms']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Occupied Rooms</p>
+                <h3><?= htmlspecialchars((string) $stats['occupied_rooms']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Available Rooms</p>
+                <h3><?= htmlspecialchars((string) $stats['available_rooms']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Rooms in Maintenance</p>
+                <h3><?= htmlspecialchars((string) $stats['maintenance_rooms']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Tenants</p>
+                <h3><?= htmlspecialchars((string) $stats['tenants']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Occupancy Rate</p>
+                <h3><?= htmlspecialchars((string) $stats['occupancy']) ?>%</h3>
+            </div>
+            <div class="summary-card">
+                <p>Collected This Month</p>
+                <h3><?= format_money((float)$stats['monthly_income']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Unpaid Balance</p>
+                <h3><?= format_money((float)$stats['unpaid_balance']) ?></h3>
+            </div>
+            <div class="summary-card">
+                <p>Overdue Bills</p>
+                <h3><?= htmlspecialchars((string)$stats['overdue_bills']) ?></h3>
+            </div>
         </section>
 
         <?php if ($adminError): ?>
