@@ -545,45 +545,6 @@ foreach ($bills as $bill) {
             <a class="btn btn-primary" href="#room-management">Manage rooms</a>
         </section>
 
-        <section class="panel full-width" id="overview-unassigned-tenants">
-            <div class="room-tenant-heading">
-                <div>
-                    <p class="eyebrow">Tenant follow-up</p>
-                    <h2>Unassigned tenants</h2>
-                    <p><?= count($unassignedTenants) ?> tenant<?= count($unassignedTenants) === 1 ? '' : 's' ?> waiting for a room assignment.</p>
-                </div>
-                <div class="room-tenant-count">
-                    <strong><?= count($unassignedTenants) ?></strong>
-                    <span>unassigned</span>
-                </div>
-            </div>
-            <?php if ($unassignedTenants): ?>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Full Name</th>
-                                <th>Contact Number</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($unassignedTenants as $tenant): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars((string)($tenant['full_name'] ?? '')) ?></td>
-                                    <td><?= htmlspecialchars((string)($tenant['contact'] ?? '')) ?></td>
-                                    <td><?= htmlspecialchars((string)($tenant['status'] ?? 'Pending')) ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php else: ?>
-                <p class="muted">Walang unassigned tenants sa ngayon.</p>
-            <?php endif; ?>
-            <a class="btn btn-primary" href="admin.php?view=tenants#unassigned-tenants">View and assign rooms</a>
-        </section>
-
         <section class="summary-grid">
             <div class="summary-card">
                 <p>Total Rooms</p>
@@ -621,6 +582,45 @@ foreach ($bills as $bill) {
                 <p>Overdue Bills</p>
                 <h3><?= htmlspecialchars((string)$stats['overdue_bills']) ?></h3>
             </div>
+        </section>
+
+        <section class="panel full-width" id="overview-unassigned-tenants">
+            <div class="room-tenant-heading">
+                <div>
+                    <p class="eyebrow">Tenant follow-up</p>
+                    <h2>Unassigned tenants</h2>
+                    <p><?= count($unassignedTenants) ?> tenant<?= count($unassignedTenants) === 1 ? '' : 's' ?> waiting for a room assignment.</p>
+                </div>
+                <div class="room-tenant-count">
+                    <strong><?= count($unassignedTenants) ?></strong>
+                    <span>unassigned</span>
+                </div>
+            </div>
+            <?php if ($unassignedTenants): ?>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Contact Number</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($unassignedTenants as $tenant): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars((string)($tenant['full_name'] ?? '')) ?></td>
+                                    <td><?= htmlspecialchars((string)($tenant['contact'] ?? '')) ?></td>
+                                    <td><?= htmlspecialchars((string)($tenant['status'] ?? 'Pending')) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="muted">Walang unassigned tenants sa ngayon.</p>
+            <?php endif; ?>
+            <a class="btn btn-primary" href="admin.php?view=tenants#unassigned-tenants">View and assign rooms</a>
         </section>
 
         <?php if ($adminError): ?>
