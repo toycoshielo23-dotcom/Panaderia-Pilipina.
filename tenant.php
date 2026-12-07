@@ -53,6 +53,9 @@ foreach ($tenantBills as $bill) {
             <h1>Welcome, <?= htmlspecialchars((string)($tenant['full_name'] ?? 'Boarder')) ?>!</h1>
             <div class="tenant-meta">
                 <p><strong>Room:</strong> <?= $roomOrdinal !== null ? 'Room ' . $roomOrdinal : 'N/A' ?></p>
+                <?php if (strtolower((string)($tenant['status'] ?? '')) === 'pending'): ?>
+                    <p><strong>Status:</strong> Pending room assignment ng admin.</p>
+                <?php endif; ?>
                 <p><strong>Monthly Rate per Bed:</strong> <?= format_money($room ? room_rate_per_bed($room) : 0) ?></p>
                 <p><strong>Paid Total:</strong> <?= format_money((float)$paidTotal) ?></p>
             </div>

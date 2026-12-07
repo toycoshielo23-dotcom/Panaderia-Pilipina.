@@ -96,29 +96,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (strlen($password) < 8) {
             $_SESSION['signup_error'] = 'Dapat hindi bababa sa 8 character ang password.';
         } else {
+            $tenants = load_json('tenants');
+            $normalizeName = static fn (string $value): string =>
+                strtolower(trim((string)preg_replace('/\s+/', ' ', $value)));
             $matchingTenants = [];
-            foreach (load_json('tenants') as $tenant) {
-                if (($tenant['status'] ?? 'Active') === 'Active'
-                    && strtolower(trim((string)($tenant['full_name'] ?? ''))) === strtolower($fullName)
-                    && trim((string)($tenant['contact'] ?? '')) === $number) {
+            $contactInUse = false;
+            foreach ($tenants as $tenant) {
+                if (trim((string)($tenant['contact'] ?? '')) !== $number) {
+                    continue;
+                }
+
+                $contactInUse = true;
+                if (strtolower((string)($tenant['status'] ?? 'Active')) === 'pending'
+                    && $normalizeName((string)($tenant['full_name'] ?? '')) === $normalizeName($fullName)) {
                     $matchingTenants[] = $tenant;
                 }
             }
 
-            if (count($matchingTenants) !== 1) {
-                $_SESSION['signup_error'] = 'Walang iisang active tenant profile na tugma sa pangalan at number.';
+            if (count($matchingTenants) > 1) {
+                $_SESSION['signup_error'] = 'May higit sa isang tenant profile na tugma. Makipag-ugnayan sa admin.';
+            } elseif (!$matchingTenants && $contactInUse) {
+                $_SESSION['signup_error'] = 'Nagamit na ang number na ito sa ibang tenant profile. Makipag-ugnayan sa admin.';
             } else {
-                $matchingTenant = $matchingTenants[0];
+                $matchingTenant = $matchingTenants[0] ?? null;
                 $users = load_json('users');
                 $numberInUse = false;
                 $tenantHasAccount = false;
 
                 foreach ($users as $user) {
-                    if ((string)($user['username'] ?? '') === $number
-                        && (string)($user['tenant_id'] ?? '') !== (string)$matchingTenant['id']) {
+                    if (strtolower((string)($user['username'] ?? '')) === strtolower($number)) {
                         $numberInUse = true;
                     }
-                    if (($user['role'] ?? '') === 'tenant'
+                    if ($matchingTenants
+                        && ($user['role'] ?? '') === 'tenant'
                         && (string)($user['tenant_id'] ?? '') === (string)$matchingTenant['id']) {
                         $tenantHasAccount = true;
                     }
@@ -127,29 +137,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($numberInUse) {
                     $_SESSION['signup_error'] = 'May account na gumagamit ng number na ito.';
                 } elseif ($tenantHasAccount) {
-                    $_SESSION['signup_error'] = 'May account na ang tenant na ito. Gamitin ang Forgot Password kung nakalimutan ang password.';
+                    $_SESSION['signup_error'] = 'May account na ang tenant na ito. Mag-login gamit ang username na nakatalaga o makipag-ugnayan sa admin.';
                 } else {
-                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-                    if ($passwordHash === false) {
-                        $_SESSION['signup_error'] = 'Hindi ma-save ang password. Subukan muli.';
-                    } else {
-                        $users[] = [
-                            'id' => 'U-' . date('ymdHis') . strtoupper(bin2hex(random_bytes(3))),
-                            'username' => $number,
-                            'password_hash' => $passwordHash,
-                            'role' => 'tenant',
-                            'name' => (string)$matchingTenant['full_name'],
-                            'tenant_id' => (string)$matchingTenant['id'],
+                    if ($matchingTenant === null) {
+                        $matchingTenant = [
+                            'id' => 'T-' . date('ymdHis') . strtoupper(bin2hex(random_bytes(3))),
+                            'full_name' => $fullName,
+                            'contact' => $number,
+                            'emergency_contact' => '',
+                            'move_in_date' => date('Y-m-d'),
+                            'room_id' => '',
+                            'status' => 'Pending',
                         ];
+                        $tenants[] = $matchingTenant;
+                        save_json('tenants', $tenants);
+                        $matchingTenant = get_tenant_by_id((string)$matchingTenant['id']);
+                    }
 
-                        save_json('users', $users);
-                        $createdUser = user_by_username($number);
-                        if ($createdUser === null
-                            || !password_verify($password, (string)($createdUser['password_hash'] ?? ''))) {
-                            $_SESSION['signup_error'] = 'Hindi ma-save ang account. Subukan muli.';
+                    if ($matchingTenant === null) {
+                        $_SESSION['signup_error'] = 'Hindi ma-save ang tenant profile. Subukan muli.';
+                    } else {
+                        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                        if ($passwordHash === false) {
+                            $_SESSION['signup_error'] = 'Hindi ma-save ang password. Subukan muli.';
                         } else {
-                            $_SESSION['user'] = $createdUser;
-                            redirect('tenant.php');
+                            $users[] = [
+                                'id' => 'U-' . date('ymdHis') . strtoupper(bin2hex(random_bytes(3))),
+                                'username' => $number,
+                                'password_hash' => $passwordHash,
+                                'role' => 'tenant',
+                                'name' => (string)$matchingTenant['full_name'],
+                                'tenant_id' => (string)$matchingTenant['id'],
+                            ];
+
+                            save_json('users', $users);
+                            $createdUser = user_by_username($number);
+                            $createdTenant = $createdUser ? tenant_by_user($createdUser) : null;
+                            if ($createdUser === null
+                                || $createdTenant === null
+                                || !password_verify($password, (string)($createdUser['password_hash'] ?? ''))) {
+                                $_SESSION['signup_error'] = 'Hindi ma-save ang account. Subukan muli.';
+                            } else {
+                                $_SESSION['user'] = $createdUser;
+                                redirect('tenant.php');
+                            }
                         }
                     }
                 }
@@ -263,6 +294,7 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
             </div>
 
             <div id="signup-panel" class="auth-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+                <p class="muted">Kung wala pang tenant profile na tugma, gagawa ng pending account. Maaari ka nang mag-login habang hinihintay ang room assignment ng admin.</p>
                 <form method="post" class="auth-form">
                     <input type="hidden" name="action" value="signup">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">

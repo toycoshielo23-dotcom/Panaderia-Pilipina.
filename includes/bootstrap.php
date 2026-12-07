@@ -310,6 +310,14 @@ function sync_monthly_bills(): void
         }
         $tenantIds[$tenantId] = true;
         $tenantBills = $billsByTenant[$tenantId] ?? [];
+        $roomId = (string)($tenant['room_id'] ?? '');
+        if (strtolower((string)($tenant['status'] ?? 'Active')) !== 'active'
+            || $roomId === ''
+            || !isset($roomsById[$roomId])) {
+            $syncedBills = array_merge($syncedBills, $tenantBills);
+            continue;
+        }
+
         $currentBill = null;
         $refreshBill = false;
 
@@ -347,7 +355,6 @@ function sync_monthly_bills(): void
         }
 
         $currentBill['tenant_id'] = $tenantId;
-        $roomId = (string)($tenant['room_id'] ?? '');
         if ($refreshBill && isset($roomsById[$roomId])) {
             $currentBill['amount'] = room_rate_per_bed($roomsById[$roomId]);
         }
@@ -422,7 +429,9 @@ function summary_stats(): array
     $tenantIds = [];
     foreach ($tenants as $tenant) {
         $tenantId = (string)($tenant['id'] ?? '');
-        if ($tenantId !== '' && isset($tenantAccountIds[$tenantId])) {
+        if ($tenantId !== ''
+            && isset($tenantAccountIds[$tenantId])
+            && strtolower((string)($tenant['status'] ?? 'Active')) === 'active') {
             $tenantIds[$tenantId] = true;
         }
     }

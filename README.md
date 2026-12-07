@@ -29,7 +29,7 @@ Then open:
 - `http://localhost:8000/index.php`
 - `http://localhost:8000/login.php`
 
-The local demo sign-up flow is available at `http://localhost:8000/signup.php`. Add the tenant's Gmail to their profile from the admin tenant records first. The verification code is shown on screen for local testing only; sign-up is disabled on Render because this demo code does not verify Gmail ownership.
+The Gmail verification demo at `http://localhost:8000/signup.php` is available only on localhost because its demo code does not verify Gmail ownership. The login page also supports sign-up with a full name, number, and password. If no matching tenant profile exists, it creates a pending, unassigned tenant account that can log in while waiting for an admin to assign a room.
 
 ## Deploy to GitHub Pages
 The public landing page is automatically deployed to GitHub Pages when changes are pushed to `main`. The deployment workflow copies the static `index.html`, CSS, and uploaded room photos into a Pages artifact.

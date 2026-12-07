@@ -323,6 +323,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'assign-tenant-room') {
+        $tenantId = trim((string)($_POST['tenant_id'] ?? ''));
+        $roomId = trim((string)($_POST['room_id'] ?? ''));
+        $tenantIndex = null;
+        $roomIndex = null;
+
+        foreach ($tenants as $index => $tenant) {
+            if ((string)($tenant['id'] ?? '') === $tenantId) {
+                $tenantIndex = $index;
+                break;
+            }
+        }
+        foreach ($rooms as $index => $room) {
+            if ((string)($room['id'] ?? '') === $roomId
+                && ($room['status'] ?? 'Available') !== 'Maintenance') {
+                $roomIndex = $index;
+                break;
+            }
+        }
+
+        if ($tenantIndex === null || trim((string)($tenants[$tenantIndex]['room_id'] ?? '')) !== '') {
+            $_SESSION['admin_error'] = 'Hindi makita ang unassigned tenant profile.';
+        } elseif ($roomIndex === null) {
+            $_SESSION['admin_error'] = 'Pumili ng valid na room na hindi maintenance.';
+        } else {
+            $tenants[$tenantIndex]['room_id'] = $roomId;
+            $tenants[$tenantIndex]['status'] = 'Active';
+            save_json('tenants', $tenants);
+
+            if (($rooms[$roomIndex]['status'] ?? 'Available') === 'Available') {
+                $rooms[$roomIndex]['status'] = 'Occupied';
+                save_json('rooms', $rooms);
+            }
+        }
+    }
+
     if ($action === 'delete-announcement') {
         $announcementId = trim((string)($_POST['announcement_id'] ?? ''));
         $remainingAnnouncements = array_values(array_filter(
@@ -353,7 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $viewAfterAction = match ($action) {
         'add-room', 'update-room' => 'rooms',
-        'add-tenant', 'update-tenant-email' => 'tenants',
+        'add-tenant', 'update-tenant-email', 'assign-tenant-room' => 'tenants',
         'delete-tenant-account' => 'tenants',
         'add-announcement', 'delete-announcement' => 'announcements',
         'mark-bill-paid' => 'billing',
@@ -725,6 +761,7 @@ foreach ($bills as $bill) {
                     <select id="tenant-status-filter">
                         <option value="">All statuses</option>
                         <option value="active">Active</option>
+                        <option value="pending">Pending</option>
                         <option value="inactive">Inactive</option>
                     </select>
                 </label>
@@ -849,6 +886,18 @@ foreach ($bills as $bill) {
                                             <td><?= format_date((string)($tenant['move_in_date'] ?? '')) ?></td>
                                             <td><?= htmlspecialchars((string)($tenant['status'] ?? 'Active')) ?></td>
                                             <td>
+                                                <form method="post" class="inline-form">
+                                                    <input type="hidden" name="action" value="assign-tenant-room">
+                                                    <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
+                                                    <select name="room_id" required>
+                                                        <option value="">Assign room</option>
+                                                        <?php foreach ($rooms as $roomOption): ?>
+                                                            <?php if (($roomOption['status'] ?? 'Available') === 'Maintenance') continue; ?>
+                                                            <option value="<?= htmlspecialchars((string)($roomOption['id'] ?? '')) ?>">Room <?= htmlspecialchars((string)($roomOption['number'] ?? '')) ?> (<?= htmlspecialchars((string)($roomOption['status'] ?? 'Available')) ?>)</option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-small">Assign &amp; Activate</button>
+                                                </form>
                                                 <form method="post" class="inline-form delete-account-form" data-confirm="Tatanggalin ang login account at bills. Mananatili ang profile pero mawawala ito sa tenant list.">
                                                     <input type="hidden" name="action" value="delete-tenant-account">
                                                     <input type="hidden" name="tenant_id" value="<?= htmlspecialchars((string)($tenant['id'] ?? '')) ?>">
