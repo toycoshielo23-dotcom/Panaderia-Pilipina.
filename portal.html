@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Demo | Golden Haven</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+        .portal-shell { min-height: 100vh; background: #f4f7fb; }
+        .portal-topbar { display:flex; justify-content:space-between; align-items:center; padding:18px 32px; background:#102a4a; color:white; }
+        .portal-content { width:min(1000px, calc(100% - 32px)); margin:32px auto; }
+        .portal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:22px; }
+        .portal-card { padding:22px; background:white; border:1px solid #dde3ee; border-radius:14px; box-shadow:0 14px 32px rgba(22,58,95,.08); }
+        .portal-card strong { display:block; font-size:1.7rem; color:#163a5f; }
+        .portal-table { width:100%; border-collapse:collapse; margin-top:22px; background:white; }
+        .portal-table th,.portal-table td { text-align:left; padding:12px 14px; border-bottom:1px solid #dde3ee; }
+    </style>
+</head>
+<body class="portal-shell">
+    <header class="portal-topbar">
+        <strong>Golden Haven Portal</strong>
+        <a class="btn btn-small btn-ghost" href="login.html" id="logout">Logout</a>
+    </header>
+    <main class="portal-content" id="portal-content"></main>
+    <script>
+        let user = null;
+        try { user = JSON.parse(localStorage.getItem('goldenHavenDemoUser')); } catch (error) {}
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            const content = document.getElementById('portal-content');
+            if (user.role === 'admin') {
+                content.innerHTML = `
+                    <p class="eyebrow">Admin dashboard</p>
+                    <h1>Welcome, ${user.name}</h1>
+                    <div class="portal-grid">
+                        <article class="portal-card"><strong>7</strong>Rooms</article>
+                        <article class="portal-card"><strong>2</strong>Active tenants</article>
+                        <article class="portal-card"><strong>PHP 12,000</strong>Monthly rent</article>
+                        <article class="portal-card"><strong>3</strong>Announcements</article>
+                    </div>
+                    <table class="portal-table">
+                        <thead><tr><th>Room</th><th>Status</th><th>Monthly rent</th></tr></thead>
+                        <tbody><tr><td>Room 1</td><td>Occupied</td><td>PHP 3,800</td></tr><tr><td>Room 2</td><td>Occupied</td><td>PHP 4,000</td></tr><tr><td>Room 3</td><td>Occupied</td><td>PHP 3,800</td></tr></tbody>
+                    </table>`;
+            } else {
+                content.innerHTML = `
+                    <p class="eyebrow">Tenant dashboard</p>
+                    <h1>Welcome, ${user.name}</h1>
+                    <div class="portal-grid">
+                        <article class="portal-card"><strong>Room 102</strong>Assigned room</article>
+                        <article class="portal-card"><strong>PHP 3,500</strong>Monthly balance</article>
+                        <article class="portal-card"><strong>Paid</strong>Recent payment</article>
+                    </div>
+                    <table class="portal-table">
+                        <thead><tr><th>Month</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody><tr><td>February 2025</td><td>PHP 3,500</td><td>Paid</td></tr><tr><td>March 2025</td><td>PHP 3,500</td><td>Paid</td></tr></tbody>
+                    </table>`;
+            }
+        }
+        document.getElementById('logout').addEventListener('click', function () {
+            localStorage.removeItem('goldenHavenDemoUser');
+        });
+    </script>
+</body>
+</html>

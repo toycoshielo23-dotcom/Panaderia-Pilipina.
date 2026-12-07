@@ -9,12 +9,21 @@
 <body class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <p class="eyebrow">GitHub Pages preview</p>
+            <p class="eyebrow">Secure access</p>
             <h1>Boarding House Portal</h1>
         </div>
-        <div class="alert alert-danger">
-            Live login and account updates require the PHP server deployment on Render.
-        </div>
+        <div id="login-error" class="alert alert-danger" hidden></div>
+        <form id="login-form" class="auth-form">
+            <label>
+                Username
+                <input id="username" type="text" name="username" placeholder="Enter username" autocomplete="username" required>
+            </label>
+            <label>
+                Password
+                <input id="password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="btn btn-primary full-width">Login</button>
+        </form>
         <div class="demo-box">
             <p><strong>Demo credentials</strong></p>
             <p>Admin: admin / admin123</p>
@@ -22,5 +31,32 @@
         </div>
         <p class="back-link"><a href="index.html">Return to landing page</a></p>
     </div>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const error = document.getElementById('login-error');
+            let role = null;
+            let name = null;
+
+            if (username === 'admin' && password === 'admin123') {
+                role = 'admin';
+                name = 'Owner';
+            } else if (username === 'maria' && password === 'tenant123') {
+                role = 'tenant';
+                name = 'Maria Santos';
+            }
+
+            if (!role) {
+                error.textContent = 'Invalid username or password.';
+                error.hidden = false;
+                return;
+            }
+
+            localStorage.setItem('goldenHavenDemoUser', JSON.stringify({ role: role, name: name }));
+            window.location.href = 'portal.html';
+        });
+    </script>
 </body>
 </html>
