@@ -3,60 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Preview | Golden Haven</title>
+    <title>Portal Login | Golden Haven</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <p class="eyebrow">Secure access</p>
+            <p class="eyebrow">Portal access</p>
             <h1>Boarding House Portal</h1>
         </div>
-        <div id="login-error" class="alert alert-danger" hidden></div>
-        <form id="login-form" class="auth-form">
-            <label>
-                Username
-                <input id="username" type="text" name="username" placeholder="Enter username" autocomplete="username" required>
-            </label>
-            <label>
-                Password
-                <input id="password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
-            </label>
-            <button type="submit" class="btn btn-primary full-width">Login</button>
-        </form>
         <div class="demo-box">
-            <p><strong>Demo credentials</strong></p>
-            <p>Admin: admin / admin123</p>
-            <p>Tenant: maria / tenant123</p>
+            <p><strong>Login is available on the PHP-hosted website.</strong></p>
+            <p>This GitHub Pages copy is static and cannot run the PHP login or dashboards. Your existing admin and customer dashboards have not been changed.</p>
         </div>
         <p class="back-link"><a href="index.html">Return to landing page</a></p>
     </div>
-    <script>
-        document.getElementById('login-form').addEventListener('submit', function (event) {
-            event.preventDefault();
-            const username = document.getElementById('username').value.trim().toLowerCase();
-            const password = document.getElementById('password').value;
-            const error = document.getElementById('login-error');
-            let role = null;
-            let name = null;
-
-            if (username === 'admin' && password === 'admin123') {
-                role = 'admin';
-                name = 'Owner';
-            } else if (username === 'maria' && password === 'tenant123') {
-                role = 'tenant';
-                name = 'Maria Santos';
-            }
-
-            if (!role) {
-                error.textContent = 'Invalid username or password.';
-                error.hidden = false;
-                return;
-            }
-
-            localStorage.setItem('goldenHavenDemoUser', JSON.stringify({ role: role, name: name }));
-            window.location.href = 'portal.html';
-        });
-    </script>
 </body>
 </html>

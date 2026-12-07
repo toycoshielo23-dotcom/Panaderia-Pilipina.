@@ -34,7 +34,7 @@ The public landing page is automatically deployed to GitHub Pages when changes a
 
 Published website: https://toycoshielo23-dotcom.github.io/Panaderia-Pilipina./
 
-GitHub Pages does not execute PHP or store account changes. The static copy provides the public website preview. Live login, tenant accounts, and admin updates require the PHP deployment on Render described below.
+GitHub Pages does not execute PHP or store account changes. The static copy provides the public website preview only; login and the original admin/customer dashboards are served by the PHP application and remain unchanged. Live login requires deploying the PHP app to Render as described below.
 
 ## Deploy full PHP application to Render
 
