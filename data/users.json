@@ -149,5 +149,53 @@
         "role": "tenant",
         "name": "Mike Garrido",
         "tenant_id": "T-261120143833"
+    },
+    {
+        "id": "U-26120723004275F7DC",
+        "username": "09515773436",
+        "password_hash": "$2y$10$zBB21UBwuUkiyh40y2lnoOtOMgjCqbqLyz9CBGTmopYD4j0u35S1e",
+        "role": "tenant",
+        "name": "Jayson Moraca",
+        "tenant_id": "T-26120723004244C7EF"
+    },
+    {
+        "id": "U-2612072353017CE392",
+        "username": "09515773437",
+        "password_hash": "$2y$10$pMW/1L6YpxWbzOVxyRqsGOEaEaWFNnC1/M5kVfp.UaReRyf67BQxO",
+        "role": "tenant",
+        "name": "Jayson Moraca",
+        "tenant_id": "T-2612072353015A4860"
+    },
+    {
+        "id": "U-261207235823EDC0C1",
+        "username": "09515773438",
+        "password_hash": "$2y$10$trJE.YIUSyvb3JNDWvGs2OlQU3mI7Mw91O7LMj4PUIP0BGhHpIqou",
+        "role": "tenant",
+        "name": "Rhea Jane Binasbas",
+        "tenant_id": "T-2612072358239B7100"
+    },
+    {
+        "id": "U-2612080011025C1B31",
+        "username": "09515773432",
+        "password_hash": "$2y$10$GKpRXaqeWlb3dTdH3EKM0.GLFjQ/2J9JfeNF0UgkZgKawxp2GUJFK",
+        "role": "tenant",
+        "name": "Shielo Toyco",
+        "tenant_id": "T-261208001102571450"
+    },
+    {
+        "id": "U-261208001832D5A80F",
+        "username": "09515773455",
+        "password_hash": "$2y$10$JrOFwn5RxltZjvDYvkyFVuWHVRZHfXabouX69CBbyQIG03aCd.5De",
+        "role": "tenant",
+        "name": "Shielo Toyco",
+        "tenant_id": "T-2612080018325EDA48"
+    },
+    {
+        "id": "U-2612080021119DBB4E",
+        "username": "09515773454",
+        "password_hash": "$2y$10$aHOYzZ0JdQLWS/6eznMlL.pamTiGURkcBnGPVW48vpdrDr6DZCt6i",
+        "role": "tenant",
+        "name": "Shielo Toyco",
+        "tenant_id": "T-261208002111A73DD1"
     }
 ]
