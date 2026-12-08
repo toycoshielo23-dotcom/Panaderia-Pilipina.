@@ -35,7 +35,7 @@ function ensure_data_files(): void
                 'beds' => 1,
                 'rate' => 4500,
                 'status' => 'Available',
-                'description' => 'Quiet room near the kitchen and shared bathroom.'
+                'description' => 'Libre ang kuryente at tubig.'
             ],
             [
                 'id' => 'R-102',
@@ -44,7 +44,7 @@ function ensure_data_files(): void
                 'beds' => 2,
                 'rate' => 7000,
                 'status' => 'Occupied',
-                'description' => 'Spacious room with a small study desk and cabinet.'
+                'description' => 'Libre ang kuryente at tubig.'
             ],
             [
                 'id' => 'R-103',
@@ -53,7 +53,7 @@ function ensure_data_files(): void
                 'beds' => 1,
                 'rate' => 5000,
                 'status' => 'Maintenance',
-                'description' => 'Under repair for a new ceiling fan and repainting.'
+                'description' => 'Libre ang kuryente at tubig.'
             ],
             [
                 'id' => 'R-104',
@@ -62,7 +62,7 @@ function ensure_data_files(): void
                 'beds' => 1,
                 'rate' => 4800,
                 'status' => 'Available',
-                'description' => 'Bright room with a cool breeze and windows facing the yard.'
+                'description' => 'Libre ang kuryente at tubig.'
             ],
             [
                 'id' => 'R-201',
@@ -71,7 +71,7 @@ function ensure_data_files(): void
                 'beds' => 2,
                 'rate' => 8200,
                 'status' => 'Occupied',
-                'description' => 'Top-floor room with a larger common area and good ventilation.'
+                'description' => 'Libre ang kuryente at tubig.'
             ],
         ],
         'tenants' => [

@@ -6,7 +6,7 @@
         "beds": 1,
         "rate": 2000,
         "status": "Occupied",
-        "description": "Quiet room near the kitchen and shared bathroom.",
+        "description": "Libre ang kuryente at tubig.",
         "rate_per_bed": 2000,
         "image": "uploads/rooms/943746800_4472403146343696_4004869312616399774_n.jpg"
     },
@@ -17,7 +17,7 @@
         "beds": 4,
         "rate": 4000,
         "status": "Occupied",
-        "description": "Spacious room with a small study desk and cabinet.",
+        "description": "Libre ang kuryente at tubig.",
         "rate_per_bed": 1000,
         "image": "uploads/rooms/944034032_1479784980773877_6906961616243157624_n.jpg"
     },
@@ -28,7 +28,7 @@
         "beds": 4,
         "rate": 4000,
         "status": "Occupied",
-        "description": "Under repair for a new ceiling fan and repainting.",
+        "description": "Libre ang kuryente at tubig.",
         "rate_per_bed": 1000,
         "image": "uploads/rooms/944047708_2418917855602883_2479750768480979626_n.jpg"
     },
@@ -39,7 +39,7 @@
         "beds": 1,
         "rate": 2000,
         "status": "Occupied",
-        "description": "Bright room with a cool breeze and windows facing the yard.",
+        "description": "Libre ang kuryente at tubig.",
         "rate_per_bed": 2000,
         "image": "uploads/rooms/944081537_5195543550672086_1181742055058973682_n.jpg"
     },
@@ -50,7 +50,7 @@
         "beds": 2,
         "rate": 3000,
         "status": "Occupied",
-        "description": "Top-floor room with a larger common area and good ventilation.",
+        "description": "Libre ang kuryente at tubig.",
         "rate_per_bed": 1500,
         "image": "uploads/rooms/946614091_1193194729817810_8501266301460953093_n.jpg"
     },
@@ -61,7 +61,7 @@
         "beds": 2,
         "rate": 3000,
         "status": "Occupied",
-        "description": "librium foam and clip fan",
+        "description": "Libre ang kuryente at tubig.",
         "image": "uploads/rooms/946718525_1153376334338671_983684191729152742_n.jpg",
         "rate_per_bed": 1500
     },
@@ -73,7 +73,7 @@
         "rate_per_bed": 1500,
         "rate": 3000,
         "status": "Occupied",
-        "description": "libri kuryente at tubig",
+        "description": "Libre ang kuryente at tubig.",
         "image": "uploads/rooms/946848101_2717429162044501_1836545236400148651_n.jpg"
     }
 ]

@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomNumber = trim((string)($_POST['number'] ?? ''));
         $ratePerBed = (float)($_POST['rate_per_bed'] ?? 0);
         $beds = filter_var($_POST['beds'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $description = trim((string)($_POST['description'] ?? ''));
         if ($roomNumber !== '' && $ratePerBed >= 0 && $beds !== false) {
             try {
                 $imagePath = store_room_image($_FILES['room_image'] ?? []);
@@ -38,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'rate_per_bed' => $ratePerBed,
                 'rate' => $ratePerBed * $beds,
                 'status' => trim((string)($_POST['status'] ?? 'Available')),
-                'description' => trim((string)($_POST['description'] ?? 'New room added.')),
+                'description' => $description !== '' ? $description : 'Libre ang kuryente at tubig.',
                 'image' => $imagePath,
             ];
             save_json('rooms', $rooms);
@@ -454,13 +455,13 @@ foreach ($bills as $bill) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= ucfirst($view) ?> | Golden Haven Admin</title>
+    <title><?= ucfirst($view) ?> | 3's Marias Admin</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="dashboard-page admin-dashboard">
     <aside class="admin-sidebar">
         <a class="admin-brand" href="admin.php">
-            <strong>Golden Haven</strong>
+            <strong>3's Marias</strong>
             <span>Admin Panel</span>
         </a>
 
@@ -636,7 +637,7 @@ foreach ($bills as $bill) {
                                 <option value="Occupied">Occupied</option>
                                 <option value="Maintenance">Maintenance</option>
                             </select>
-                            <textarea name="description" placeholder="Room description"></textarea>
+                            <textarea name="description" placeholder="Libre ang kuryente at tubig."></textarea>
                             <label class="field-label">Room photo
                                 <input type="file" name="room_image" accept="image/jpeg,image/png,image/webp">
                             </label>

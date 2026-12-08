@@ -12,14 +12,14 @@ $stats = summary_stats();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Affordable boarding house near the city with clean rooms, flexible rent terms, and secure management for tenants and owners.">
     <meta name="keywords" content="Affordable Boarding House near Town, boarding house rooms, room rental, boarder management">
-    <title>Golden Haven Boarding House</title>
+    <title>3's Marias Boarding House</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
     <header class="topbar">
         <div class="container nav-wrap">
             <div class="brand">
-                <strong>Golden Haven</strong>
+                <strong>3's Marias</strong>
                 <span>Boarding House</span>
             </div>
             <nav>
@@ -68,7 +68,7 @@ $stats = summary_stats();
                             <h3>Room <?= $roomIndex + 1 ?></h3>
                             <?php $bedCount = (int)($room['beds'] ?? 1); ?>
                             <p class="meta"><?= $bedCount ?> <?= $bedCount === 1 ? 'bed' : 'beds' ?></p>
-                            <p><?= htmlspecialchars((string)($room['description'] ?? 'Well-kept room for everyday living.')) ?></p>
+                            <p><?= htmlspecialchars((string)($room['description'] ?? 'Libre ang kuryente at tubig.')) ?></p>
                             <div class="price-row">
                                 <strong><?= format_money(room_rate_per_bed($room)) ?></strong>
                                 <span>per bed / month</span>
@@ -108,17 +108,17 @@ $stats = summary_stats();
     <footer id="contact" class="footer">
         <div class="container footer-grid">
             <div>
-                <h3>Golden Haven Boarding House</h3>
+                <h3>3's Marias Boarding House</h3>
                 <p>Clean rooms, affordable pricing, and a safe environment for students and workers.</p>
             </div>
             <div>
                 <h4>Contact</h4>
-                <p>Phone: 0912-345-6789</p>
-                <p>Email: admin@goldenhavenboarding.com</p>
+                <p>Phone: 09515773435</p>
+                <p>Email: toycoshielo0@gmail.com</p>
             </div>
             <div>
                 <h4>Location</h4>
-                <p>Near the town plaza and public transport</p>
+                <p>Brgy Granada, Sitio Piagao 2</p>
             </div>
         </div>
     </footer>

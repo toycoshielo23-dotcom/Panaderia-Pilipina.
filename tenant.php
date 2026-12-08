@@ -31,14 +31,14 @@ foreach ($tenantBills as $bill) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tenant Portal | Golden Haven</title>
+    <title>Tenant Portal | 3's Marias</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="dashboard-page">
     <header class="dashboard-topbar">
         <div class="container nav-wrap">
             <div>
-                <strong>Golden Haven</strong>
+                <strong>3's Marias</strong>
                 <span>Tenant Portal</span>
             </div>
             <nav>

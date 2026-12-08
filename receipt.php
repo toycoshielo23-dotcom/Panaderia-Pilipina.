@@ -39,7 +39,7 @@ if (($_GET['format'] ?? '') === 'pdf') {
     };
 
     $lines = [
-        'Golden Haven Boarding House',
+        '3\'s Marias Boarding House',
         'PAYMENT RECEIPT',
         '',
         'Receipt No: ' . (string)($bill['receipt_number'] ?? ('RCP-' . $bill['id'])),
@@ -91,14 +91,14 @@ if (($_GET['format'] ?? '') === 'pdf') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Receipt | Golden Haven</title>
+    <title>Receipt | 3's Marias</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="auth-page">
     <div class="auth-card" style="width:min(760px,100%);">
         <div class="auth-header">
             <p class="eyebrow">Payment Receipt</p>
-            <h1>Golden Haven Boarding House</h1>
+            <h1>3's Marias Boarding House</h1>
         </div>
 
         <div class="receipt-summary">

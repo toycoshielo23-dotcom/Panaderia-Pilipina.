@@ -236,7 +236,7 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Golden Haven</title>
+    <title>Login | 3's Marias</title>
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="auth-page">
