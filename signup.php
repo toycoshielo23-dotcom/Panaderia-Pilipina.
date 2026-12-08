@@ -255,10 +255,20 @@ if (is_array($signup)) {
                 <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                 <input type="hidden" name="action" value="set-password">
                 <label>New password
-                    <input type="password" name="new_password" minlength="8" autocomplete="new-password" required>
+                    <span class="password-field">
+                        <input type="password" name="new_password" minlength="8" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                        </button>
+                    </span>
                 </label>
                 <label>Confirm password
-                    <input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+                    <span class="password-field">
+                        <input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                        </button>
+                    </span>
                 </label>
                 <button type="submit" class="btn btn-primary full-width">Save New Password</button>
             </form>
@@ -266,5 +276,6 @@ if (is_array($signup)) {
 
         <p class="back-link"><a href="login.php">Return to login</a></p>
     </div>
+    <script src="assets/js/password-toggle.js"></script>
 </body>
 </html>

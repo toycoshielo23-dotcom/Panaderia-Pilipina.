@@ -23,7 +23,6 @@ $stats = summary_stats();
                 <span>Boarding House</span>
             </div>
             <nav>
-                <a href="#rooms">Rooms</a>
                 <a href="#rules">House Rules</a>
                 <a href="#contact">Contact</a>
                 <a class="btn btn-primary" href="login.php">Login</a>

@@ -215,19 +215,65 @@ function require_role(string $role): void
     }
 }
 
-function user_by_username(string $username): ?array
+function users_by_login_identifier(string $identifier): array
 {
-    $login = strtolower(trim($username));
-    foreach (load_json('users') as $user) {
-        if ((isset($user['username']) && strtolower((string)$user['username']) === $login)
+    $normalizeIdentifier = static fn (string $value): string =>
+        strtolower(trim((string)preg_replace('/\s+/', ' ', $value)));
+    $login = $normalizeIdentifier($identifier);
+    $users = load_json('users');
+    $matches = [];
+    foreach ($users as $index => $user) {
+        if ((isset($user['username']) && $normalizeIdentifier((string)$user['username']) === $login)
             || (isset($user['email'])
                 && trim((string)$user['email']) !== ''
-                && strtolower((string)$user['email']) === $login)) {
-            return $user;
+                && $normalizeIdentifier((string)$user['email']) === $login)) {
+            $matches[$index] = $user;
+        }
+    }
+    if ($matches) {
+        return array_values($matches);
+    }
+
+    $tenantsById = [];
+    foreach (load_json('tenants') as $tenant) {
+        $tenantId = (string)($tenant['id'] ?? '');
+        if ($tenantId !== '') {
+            $tenantsById[$tenantId] = $tenant;
         }
     }
 
-    return null;
+    foreach ($users as $index => $user) {
+        if (($user['role'] ?? '') !== 'tenant') {
+            continue;
+        }
+
+        $accountName = $normalizeIdentifier((string)($user['name'] ?? ''));
+        if ($accountName !== '' && $accountName === $login) {
+            $matches[$index] = $user;
+            continue;
+        }
+
+        $tenant = $tenantsById[(string)($user['tenant_id'] ?? '')] ?? null;
+        if ($tenant === null) {
+            continue;
+        }
+
+        foreach (['contact', 'full_name'] as $field) {
+            $alias = $normalizeIdentifier((string)($tenant[$field] ?? ''));
+            if ($alias !== '' && $alias === $login) {
+                $matches[$index] = $user;
+                break;
+            }
+        }
+    }
+
+    return array_values($matches);
+}
+
+function user_by_username(string $username): ?array
+{
+    $matches = users_by_login_identifier($username);
+    return count($matches) === 1 ? $matches[0] : null;
 }
 
 function tenant_by_user(array $user): ?array

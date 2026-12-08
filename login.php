@@ -194,8 +194,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
 
-    $user = user_by_username($username);
-    if ($user && password_verify($password, (string)($user['password_hash'] ?? ''))) {
+    $authenticatedUsers = array_values(array_filter(
+        users_by_login_identifier($username),
+        static fn (array $candidate): bool => password_verify(
+            $password,
+            (string)($candidate['password_hash'] ?? '')
+        )
+    ));
+    if (count($authenticatedUsers) === 1) {
+        $user = $authenticatedUsers[0];
         $_SESSION['user'] = $user;
         if (($user['role'] ?? '') === 'admin') {
             redirect('admin.php');
@@ -264,11 +271,21 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                 <label>
                     New Password
-                    <input type="password" name="new_password" placeholder="Enter new password" minlength="8" autocomplete="new-password" required>
+                    <span class="password-field">
+                        <input type="password" name="new_password" placeholder="Enter new password" minlength="8" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                        </button>
+                    </span>
                 </label>
                 <label>
                     Confirm Password
-                    <input type="password" name="confirm_password" placeholder="Confirm new password" minlength="8" autocomplete="new-password" required>
+                    <span class="password-field">
+                        <input type="password" name="confirm_password" placeholder="Confirm new password" minlength="8" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                        </button>
+                    </span>
                 </label>
                 <button type="submit" class="btn btn-primary full-width">Save New Password</button>
             </form>
@@ -282,12 +299,17 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
                 <form method="post" class="auth-form">
                     <input type="hidden" name="action" value="login">
                     <label>
-                        Username or Number
-                        <input type="text" name="username" placeholder="Enter username or number" autocomplete="username" required>
+                        Number
+                        <input type="text" name="username" placeholder="Enter number" autocomplete="username" required>
                     </label>
                     <label>
                         Password
-                        <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+                        <span class="password-field">
+                            <input type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+                            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                                <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                            </button>
+                        </span>
                     </label>
                     <button type="submit" class="btn btn-primary full-width">Login</button>
                 </form>
@@ -309,7 +331,12 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
                     </label>
                     <label>
                         Password
-                        <input type="password" name="password" placeholder="Create password" minlength="8" autocomplete="new-password" required>
+                        <span class="password-field">
+                            <input type="password" name="password" placeholder="Create password" minlength="8" autocomplete="new-password" required>
+                            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+                                <svg class="password-icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="password-icon-slash" d="m3 3 18 18"></path></svg>
+                            </button>
+                        </span>
                     </label>
                     <button type="submit" class="btn btn-primary full-width">Sign Up</button>
                 </form>
@@ -323,8 +350,8 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
                 <form method="post" class="auth-form">
                     <input type="hidden" name="action" value="forgot">
                     <label>
-                        Username or Number
-                        <input type="text" name="identifier" placeholder="Enter username or number" autocomplete="username" required>
+                        Number
+                        <input type="text" name="identifier" placeholder="Enter number" autocomplete="username" required>
                     </label>
                     <button type="submit" class="btn btn-primary full-width">Continue</button>
                 </form>
@@ -338,6 +365,7 @@ $forgotMode = $forgotStageName === 'identify' || $forgotStage;
             <p class="back-link"><a class="text-button" href="login.php?cancel_forgot=1">Back</a></p>
         <?php endif; ?>
     </div>
+    <script src="assets/js/password-toggle.js"></script>
     <script>
         document.querySelectorAll('.auth-tab').forEach(function (tab) {
             tab.addEventListener('click', function () {

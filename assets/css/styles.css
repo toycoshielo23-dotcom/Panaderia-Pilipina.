@@ -279,6 +279,42 @@ h1, h2, h3, h4 { margin-top: 0; }
     border-radius: 10px;
     background: #fbfcfe;
 }
+.password-field {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+.password-field input { padding-right: 3rem; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.7rem;
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.password-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+.password-toggle:focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+.password-toggle[aria-pressed="true"] .password-icon-slash { display: none; }
 .demo-box {
     margin-top: 22px;
     border-radius: 12px;
@@ -374,10 +410,8 @@ h1, h2, h3, h4 { margin-top: 0; }
     color: white;
 }
 .sidebar-logout {
-    padding: 8px;
-    text-align: center;
-    color: #b9c8da;
-    font-size: 0.82rem;
+    background: var(--secondary);
+    color: #1c1c1c;
 }
 .admin-main {
     min-width: 0;
